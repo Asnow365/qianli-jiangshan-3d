@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>庐山鄱湖 · 千里江山图</title>
+<style>
+:root{--paper:#faf2dc;--ink:#193c3b;--red:#a33d2c;--title:'Songti SC','STSong','Noto Serif CJK SC',serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);background:#efe3c9;font-family:'PingFang SC','Noto Sans CJK SC',sans-serif;user-select:none}
+canvas#atlas,main,#cover{width:100%;height:100%;display:block;position:absolute;inset:0}
+#atlas{cursor:grab;touch-action:none}#atlas:active{cursor:grabbing}
+#cover{object-fit:cover;pointer-events:none}
+[hidden]{display:none!important}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:0;right:0;pointer-events:none}
+header{top:0;padding:clamp(20px,4vw,52px);align-items:flex-start;background:linear-gradient(#fcf3dcbb,transparent)}
+h1{margin:0;font:700 clamp(26px,3.4vw,49px)/1.1 var(--title);letter-spacing:.19em}
+.brand{display:flex;align-items:center;gap:16px;text-shadow:0 0 10px #f4ebd5}
+.seal{display:grid;place-items:center;border-radius:4px;background:var(--red);color:var(--paper);width:1.42em;height:2.84em;font:700 clamp(18px,2vw,27px)/1.16 var(--title);text-shadow:none;transform:rotate(-2deg)}
+.caption{margin-top:.7em;font:600 clamp(10px,1vw,14px)/1.1 var(--title);letter-spacing:.18em}
+button,input,.locator,dialog{pointer-events:auto}
+button{font:inherit;border:none;color:inherit;background:none;cursor:pointer;padding:0;transition:background .18s}
+button:focus-visible,input:focus-visible{outline:3px solid #e9a74b;outline-offset:3px}
+#north{display:grid;justify-items:center;gap:6px;font:600 13px var(--title);font-variant-numeric:tabular-nums}
+#north svg{background:#f9f2dba8;border-radius:100%;width:70px;height:70px}
+#bearing{border-radius:3px;padding:3px 6px;background:#fbf3dfb3}
+footer{bottom:0;align-items:flex-end;padding:100px clamp(22px,4vw,52px) max(env(safe-area-inset-bottom),28px);gap:22px;background:linear-gradient(transparent,#0c2c2bdb);color:var(--paper)}
+#status{display:flex;gap:13px;font-size:12px;align-items:center;letter-spacing:.1em;margin-bottom:18px;text-shadow:0 1px 3px #132824}
+#mode{font:700 24px var(--title)}
+#progress{display:flex;align-items:center;gap:14px;max-width:560px;font-size:12px;margin-bottom:16px}
+#go{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.06em;white-space:nowrap;font-size:15px}
+#go b{font:14px sans-serif;width:32px;height:32px;background:var(--paper);color:var(--ink);border-radius:100%;display:grid;place-content:center}
+#seek{flex:1;min-width:30px;height:3px;margin:0;accent-color:#f3d395;cursor:pointer}
+#clock{font:12px monospace;white-space:nowrap}
+nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+nav button{line-height:1;white-space:nowrap;padding:12px 16px;font:600 15px var(--title);letter-spacing:.09em;border:1px solid #f9eed968;border-radius:2px}
+nav button[aria-pressed=true],nav button:hover,#go:hover b{background:var(--paper);color:var(--ink)}
+#guide{font-size:13px;padding:10px;border:none}
+.locator{width:min(17vw,204px);display:grid;gap:7px}
+#mini{display:block;width:100%;aspect-ratio:7/6;box-shadow:0 2px 12px #1127274d;cursor:crosshair;border:1px solid #efe6caad}
+.here{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em}
+dialog{background:var(--paper);color:var(--ink);border:none;padding:30px clamp(20px,5vw,40px);max-width:min(520px,90vw);border-radius:4px;user-select:text;line-height:1.75;font-size:14px}
+dialog h2{font:700 24px var(--title);margin:0}dialog p{margin:.9em 0}
+dialog::backdrop{background:#102a2baa}
+dialog button{font-weight:600;color:var(--paper);background:var(--red);padding:8px 20px;border-radius:2px;margin-top:1em}
+small{display:block;font-size:11px;color:#51635e}a{color:#296264}
+#wait{position:absolute;inset:40% 0 auto;text-align:center;pointer-events:none}
+#wait span{padding:12px 22px;background:var(--paper);border-radius:4px;font:600 17px var(--title)}
+@media(max-width:760px),(max-height:540px){.locator{display:none}footer section{width:100%}nav{gap:4px;justify-content:space-between;max-width:550px}nav button,#guide{font-size:13px;padding:9px 2.1vw;letter-spacing:0}#guide{padding:8px 1vw}#progress{gap:9px}#mode{font-size:20px}#status{font-size:11px;gap:8px;margin-bottom:10px}footer{padding:72px 16px max(env(safe-area-inset-bottom),18px)}#north svg{width:51px;height:51px}#bearing{font-size:11px}.brand{gap:10px}.caption{font-size:10px}}
+@media(max-width:365px){nav button{padding:8px 1.3vw}#status{letter-spacing:0}}
+@media(max-height:470px){header{padding:14px 20px}#status{display:none}#progress{margin-bottom:6px}nav{max-width:420px}nav button{padding:6px 8px}footer{padding-bottom:10px}#north svg{width:42px;height:42px}}
+
+body.top .locator{display:none}
+body.top #atlas{cursor:crosshair}
+body.top footer{background:linear-gradient(transparent,#143533d9 63%);padding-top:51px}
+body.top header{background:none}
+#readout{position:absolute;bottom:5%;right:4%;background:#153633cb;color:var(--paper);font:14px/1.55 monospace;padding:10px 17px;pointer-events:none;text-align:left;letter-spacing:.035em}
+#readout strong{display:block;font:600 16px var(--title);margin-bottom:6px}
+@media(max-width:960px){#readout{bottom:unset;top:14%;font-size:12px;right:50%;transform:translateX(50%);white-space:nowrap;padding:6px 10px}#readout strong{display:none}}
+@media(max-height:490px){#readout{top:10px;right:90px;transform:none;bottom:unset}#readout strong{display:none}}
+nav button[aria-pressed="true"]{background:#fff3d4;color:#123d38}
+</style>
+<main>
+<img id="cover" src="data:image/jpeg;base64,@COVER@" alt="湖上望庐山">
+<canvas id="atlas" aria-label="拖动旋转，滚轮拉近，按住 Shift 拖动平移"></canvas>
+<header>
+  <div class="brand"><div class="seal">江<br>山</div><div><h1>庐山鄱湖</h1><div class="caption">千里江山图　/　江西 · 九江</div></div></div>
+  <button id="north" title="转向格网北" aria-label="转向格网北">
+    <svg viewBox="-40 -40 80 80">
+      <circle r="36" fill="none" stroke="#284c46" stroke-width=".8"/>
+      <g id="needle"><path d="M0 -19 6 0 -6 0Z" fill="#b24029"/><path d="M0 20 6 0 -6 0Z" fill="#244441"/><text x="0" y="-22" text-anchor="middle" fill="#893124" font-size="12">北</text></g>
+    </svg>
+    <span id="bearing">298°</span>
+  </button>
+</header>
+<div id="wait"><span>正展开山水长卷…</span></div>
+<footer hidden>
+<section>
+  <div id="status"><span id="mode">湖上望庐山</span><span id="measure"></span></div>
+  <div id="progress">
+    <button id="go"><b>▶</b>沿湖入江</button>
+    <input type="range" id="seek" step="0.1" value="0" min="0" max="90" aria-label="沿湖入江游览进度">
+    <span id="clock">0:00 / 1:30</span>
+  </div>
+  <nav aria-label="取景">
+    <button data-i="0">鄱湖</button><button data-i="1">山脊</button><button data-i="2">湖口</button><button data-i="3">长江</button><button data-i="4">全境</button><button id="guide">导览</button>
+  </nav>
+</section>
+<div class="locator"><canvas id="mini" width="420" height="360" title="点图选择观察中心"></canvas><div class="here"><span>北 ↑</span><span>点图定位</span></div></div>
+</footer>
+<div id="readout" hidden><strong>地表取样</strong><span></span></div>
+</main>
+<dialog>
+<h2>沿湖入江</h2>
+<p>从鄱阳湖西望庐山，再沿东北走向的山脊飞向湖口。点「全境」查看北朝上的江湖形势。罗盘下方是视线相对格网北的方位角，图中的红点是取景中心。</p>
+<p>拖动旋转，滚轮或双指缩放。按住 Shift 拖动平移，右下角小图可选取位置。在「全境」中移动指针或轻点，可以读取最近网格点的经纬度与地表高程。按空格播放或暂停 90 秒游览，用数字 1–5 选景。</p>
+<p>现代地表按横纵等比展现。地形网格间距 60 米，游览时临时简化，停止后恢复精度。水面采用 2021 年永久水体分类。配色与薄雾为艺术处理。</p>
+<small>@DEM@</small><small>@LC@ · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://doi.org/10.5281/zenodo.7254221">Zanaga 等</a>　重投影、取水体并青绿设色。</small>
+<form method="dialog"><button>继续看山</button></form>
+</dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), canvas=$('#atlas'), mini=$('#mini'), ctx=mini.getContext('2d');
+const route=@ROUTE@;
+const scenes=[
+ ['湖上望庐山',[-9600,440,-2600,21700,62,4.65,2.35]],
+ ['庐山主脊',[-10080,930,-4000,7600,101,12,1.56]],
+ ['湖口汇流',[9000,21,-24700,17600,197,27,1.56]],
+ ['长江九江段',[-9100,35,-24800,17000,272,21,1.62]],
+ ['江湖全境',[0,0,0,96000,0,90,1.0]]
+];
+const coords=@COORD@;
+const D=Math.PI/180, clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+const vs=`#version 300 es
+precision highp float;
+uniform sampler2D relief;
+uniform vec3 eye,fw,rightV,upV;
+uniform vec2 pr;
+uniform float ortho;
+uniform vec2 offset;
+out vec2 uv;
+out float water,dist,elevation;
+void main(){
+ ivec2 idx=ivec2(gl_VertexID%1401,gl_VertexID/1401);
+ vec3 dat=texelFetch(relief,idx,0).rgb;
+ elevation=dot(floor(dat.rg*255.+.5),vec2(256.,1.))*.05-90.;
+ uv=vec2(idx)/vec2(1400.,1200.);
+ vec3 pos=vec3(uv.x*84000.-42000.,elevation,uv.y*72000.-36000.);
+ vec3 v=pos-eye;
+ dist=dot(v,fw);
+ water=dat.b;
+ vec2 xy=vec2(dot(v,rightV),dot(v,upV))*pr;
+ gl_Position=ortho>0.?vec4(xy/ortho+offset,dist/180000.,1.):vec4(xy,1.00012*dist-20.,dist);
+}`;
+const fs=`#version 300 es
+precision highp float;
+uniform sampler2D paint;
+uniform float ortho,rangeV;
+uniform vec2 res;
+in vec2 uv;
+in float water,dist,elevation;
+out vec4 Frag;
+void main(){
+ vec3 base=texture(paint,(uv*vec2(2800.,2400.)+.5)/vec2(2801.,2401.)).rgb;
+ if(ortho>0.){Frag=vec4(base,1.);return;}
+ float haze=smoothstep(.22*rangeV,rangeV*2.0+3200.,dist);
+ float edge=min(min(uv.x,uv.y),1.-max(uv.x,uv.y));
+ float border=(1.-smoothstep(0.,.07,edge))*smoothstep(.9,2.1,dist/rangeV);
+ float mist=(.17+.22*(1.-smoothstep(50.,350.,elevation)))*haze;
+ vec3 fog=mix(vec3(.70,.78,.72),vec3(.992,.873,.673),smoothstep(.36,1.,haze));
+ float light=exp(-abs(uv.x-.56)*6.)*smoothstep(.0,.8,water);
+ vec2 pix=gl_FragCoord.xy/res;
+ float glint=exp(-17.*abs(pix.x-.68));
+ vec3 speck=fract(vec3(gl_FragCoord.xyx*vec3(.0587,.1612,.1723)));
+ speck+=dot(speck,speck.yzx+23.79);
+ float shine=fract((speck.x+speck.y)*speck.z);
+ float sheen=smoothstep(.3,.86,water)*smoothstep(.00,.13,base.g-base.r)*smoothstep(.46,.8,1.-pix.y);
+ base=mix(base,vec3(.82,.87,.71),.12*light+.14*sheen);
+ base+=vec3(1.,.87,.53)*sheen*(.03*shine+.2*glint+.65*pow(shine,9.)*glint);
+ vec3 c=mix(base,fog,clamp(mist+haze*.32+.32*border,0.,.96));
+ Frag=vec4(c,1.);
+}`;
+const sv=`#version 300 es
+out vec2 v;
+void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(2.*v-1.,0.,1.);}`;
+const sf=`#version 300 es
+precision highp float;
+in vec2 v;
+out vec4 frag;
+uniform vec3 skyline;
+void main(){
+ vec3 dawn=vec3(.99,.848,.634),high=vec3(.54,.699,.717);
+ vec3 color=mix(dawn,high,smoothstep(skyline.x-.035,1.14,v.y));
+ float sun=length((v-vec2(.68,skyline.x+.081))*vec2(skyline.y,1.));
+ color+=vec3(1.,.82,.55)*(.26*exp(-sun*12.)+.45*(1.-smoothstep(.017,.019,sun)));
+ frag=vec4(mix(color,vec3(.95,.917,.827),skyline.z),1.);
+}`;
+function compile(a,b){
+ let p=gl.createProgram();
+ for(let [src,k] of [[a,gl.VERTEX_SHADER],[b,gl.FRAGMENT_SHADER]]){
+  const s=gl.createShader(k); gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(p,s)
+ }
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+}
+const jpg='data:image/jpeg;base64,';
+async function load(url){
+ const img=new Image();img.src=url;await img.decode();return img
+}
+function texture(unit,img,mips){
+ gl.activeTexture(gl.TEXTURE0+unit);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ for(let wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.NEAREST);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mips?gl.LINEAR:gl.NEAREST);
+ if(mips)gl.generateMipmap(gl.TEXTURE_2D);
+}
+function mesh(s){
+ const list=new Uint32Array((2*(1400/s+1)+1)*1200/s);
+ let k=0;
+ for(let i=0;i<1200;i+=s){
+  for(let j=0;j<=1400;j+=s){
+   list[k++]=(i+s)*1401+j;
+   list[k++]=i*1401+j;
+  }
+  list[k++]=0xffffffff;
+ }
+ const buf=gl.createBuffer();
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,list,gl.STATIC_DRAW);
+ return [buf,k]
+}
+let tiles,land,sky,elev,map,cam,idx=0,ortho=false,playing=false,t=0,stamp=0,raf=0,pending=false,settle;
+function alt(x,z){
+ let i=clamp(Math.round(700+x/60),0,1400);
+ let j=clamp(Math.round(600+z/60),0,1200);
+ let k=(j*1401+i)*4;
+ return (256*elev[k]+elev[k+1])/20-90
+}
+let orthoExtent=0,cy=.5;
+function inspect(u,v){
+ const x=Math.round((cam[0]+(u-.5)*2*orthoExtent*canvas.width/canvas.height)/60)*60;
+ const z=Math.round((cam[2]+(v-cy)*2*orthoExtent)/60)*60;
+ if(Math.abs(x)>42000||Math.abs(z)>36000)return;
+ const E=(x+42000)/3000,S=(z+36000)/3000;
+ const i=Math.min(27,Math.floor(E)),j=Math.min(23,Math.floor(S)),a=E-i,b=S-j;
+ const k=i+j*29;
+ const [lon,lat]=[0,1].map(n=>((1-b)*((1-a)*coords[k][n]+a*coords[k+1][n])+b*((1-a)*coords[k+29][n]+a*coords[k+30][n])).toFixed(4));
+ $('#readout span').textContent=lon+'°E  '+lat+'°N  '+Math.round(alt(x,z))+' m'
+}
+function draw(quick){
+ let [x,y,z,d,A,B,f]=cam;
+ const aspect=canvas.width/canvas.height;
+ if(aspect<1.65) f*=Math.max(.44,aspect/1.65);
+ let a=A*D,b=B*D;
+ const sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ let E=[x+d*sa*cb,y+d*sb,z+d*ca*cb];
+ const minY=alt(E[0],E[2])+Math.min(.085*d,260);
+ if(E[1]<minY){
+  b=Math.asin(clamp((minY-y)/d,0,.99));
+  E=[x+d*sa*Math.cos(b),y+d*Math.sin(b),z+d*ca*Math.cos(b)]
+ }
+ const fw=[-sa*Math.cos(b),-Math.sin(b),-ca*Math.cos(b)];
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);
+ gl.uniform3f(gl.getUniformLocation(sky,'skyline'),.5+Math.tan(b)*f,aspect,ortho?1:0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.DEPTH_TEST);gl.useProgram(land);
+ const L=k=>gl.getUniformLocation(land,k);
+ gl.uniform3fv(L('eye'),E);gl.uniform3fv(L('fw'),fw);
+ gl.uniform3f(L('rightV'),ca,0,-sa);
+ gl.uniform3f(L('upV'),-sa*Math.sin(b),Math.cos(b),-ca*Math.sin(b));
+ if(ortho)f=.5;
+ gl.uniform2f(L('pr'),2*f/aspect,2*f);
+ gl.uniform1f(L('rangeV'),d);
+ document.body.classList.toggle('top',ortho);
+ $('#readout').hidden=!ortho;
+ let top=innerHeight<490?.17:(innerWidth<=960?.22:.13),bottom=Math.min(.30,179/innerHeight);
+ cy=(1+top-bottom)*.5;
+ orthoExtent=Math.max(42000/aspect,36000/(1-top-bottom))*1.045*d/96000;
+ gl.uniform2f(L('res'),canvas.width,canvas.height);
+ gl.uniform2f(L('offset'),0,1-2*cy);
+ gl.uniform1f(L('ortho'),ortho?orthoExtent:0);
+ if(ortho)inspect(.5,cy);
+ let [buf,count]=tiles[quick?1:0];gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf);
+ gl.drawElements(gl.TRIANGLE_STRIP,count,gl.UNSIGNED_INT,0);
+ const deg=(Math.round(-A)%360+360)%360;
+ $('#bearing').textContent=String(deg).padStart(3,'0')+'°';
+ $('#needle').setAttribute('transform','rotate('+A+')');
+ $('#mode').textContent=idx>=0?scenes[idx][0]:idx===-2?'沿湖入江':'自由观景';
+ $('#measure').textContent=ortho?'格网北 ↑　横纵等比':'视点高程 '+Math.round(E[1]).toLocaleString('en-US')+' m　·　俯角 '+Math.round(b/D)+'°';
+ ctx.drawImage(map,0,0,420,360);
+ ctx.beginPath();ctx.moveTo(210+E[0]/200,180+E[2]/200);ctx.lineTo(210+x/200,180+z/200);
+ ctx.lineWidth=6;ctx.strokeStyle='#fff7db';ctx.stroke();
+ ctx.lineWidth=3;ctx.strokeStyle='#af3324';ctx.stroke();
+ for(const [u,v,r,color] of [[E[0],E[2],6,'#0f3d42'],[x,z,9,'#af3324']]){
+  ctx.beginPath();ctx.arc(210+u/200,180+v/200,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff7db';ctx.lineWidth=3;ctx.stroke()
+ }
+}
+function redraw(instant=false){
+ clearTimeout(settle);
+ if(instant)return draw(false);
+ if(!pending){
+  pending=true;
+  requestAnimationFrame(()=>{pending=false;if(!playing)draw(true)})
+ }
+ settle=setTimeout(()=>{if(!playing)draw(false)},230)
+}
+function seek(t0){
+ t=clamp(t0,0,90);idx=-2;ortho=false;
+ let j=Math.min(Math.floor(t*10),899);
+ cam=route[j].map((x,i)=>x+(route[j+1][i]-x)*(10*t-j));
+ $('#seek').value=t;
+ $('#clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' / 1:30';
+ buttons()
+}
+function tick(now){
+ if(!playing)return;
+ seek(t+(now-stamp)/1000);
+ stamp=now;
+ if(t>=90){stop();return}
+ draw(true);
+ raf=requestAnimationFrame(tick)
+}
+function buttons(){
+ document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===idx));
+ $('#go b').textContent=playing?'Ⅱ':'▶'
+}
+function stop(){
+ if(!playing)return;
+ cancelAnimationFrame(raf);playing=false;buttons();redraw()
+}
+function play(){
+ if(playing){stop();return}
+ if(t>=90||idx!==-2)seek(0);
+ playing=true;stamp=performance.now();buttons();raf=requestAnimationFrame(tick)
+}
+function preset(i){
+ stop();seek(0);idx=i;cam=scenes[i][1].slice();ortho=idx===4;buttons();redraw()
+}
+function free(){stop();idx=-1;buttons()}
+function center(x,z){
+ cam[0]=clamp(x,-41000,41000);cam[2]=clamp(z,-35000,35000);
+ cam[1]=alt(cam[0],cam[2])+70
+}
+function zoom(k){cam[3]=clamp(cam[3]*k,ortho?11000:2200,ortho?118000:54000);redraw()}
+function tilt(){
+ if(ortho){ortho=false;cam[3]=Math.min(50000,cam[3]*.55);cam[5]=79}
+}
+function setup(){
+ $('#go').onclick=play;
+ $('#seek').oninput=e=>{stop();seek(+e.target.value);redraw()};
+ $('#north').onclick=()=>{free();cam[4]=0;redraw()};
+ $('#guide').onclick=()=>{stop();$('dialog').showModal()};
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>preset(+b.dataset.i));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('keydown',e=>{
+  if($('dialog').open)return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(/^[1-5]$/.test(e.key))preset(+e.key-1)
+ });
+ const points=new Map();
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY]);if(ortho)inspect(e.clientX/innerWidth,e.clientY/innerHeight);else free()};
+ canvas.oncontextmenu=e=>e.preventDefault();
+ canvas.onpointermove=e=>{
+  if(ortho)inspect(e.clientX/innerWidth,e.clientY/innerHeight);
+  if(!points.has(e.pointerId))return;
+  let [u,v]=points.get(e.pointerId),dx=e.clientX-u,dy=e.clientY-v;
+  points.set(e.pointerId,[e.clientX,e.clientY]);
+  if(points.size>1){
+   let [id,[x,y]]=[...points].find(([id])=>id!==e.pointerId);
+   zoom(Math.max(1,Math.hypot(x-u,y-v))/Math.max(1,Math.hypot(x-e.clientX,y-e.clientY)));
+   return
+  }
+  if(ortho&&!e.shiftKey&&e.buttons!==2&&Math.hypot(dx,dy)<2)return;
+  free();
+  if(e.shiftKey||e.buttons===2){
+   let a=cam[4]*D,s=(ortho?orthoExtent*2:cam[3]/cam[6])/canvas.clientHeight;
+   center(cam[0]-s*(dx*Math.cos(a)+dy*Math.sin(a)),cam[2]+s*(dx*Math.sin(a)-dy*Math.cos(a)))
+  }else{
+   tilt();cam[4]-=dx*.24;cam[5]=clamp(cam[5]+dy*.19,2,88)
+  }
+  redraw()
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();free();zoom(Math.exp(clamp(e.deltaY,-180,180)*.0012))},{passive:false});
+ mini.onclick=e=>{
+  let r=mini.getBoundingClientRect();free();
+  center(((e.clientX-r.left)/r.width-.5)*84000,((e.clientY-r.top)/r.height-.5)*72000);
+  if(ortho)cam[3]=32000;
+  redraw()
+ };
+ function resize(){
+  let k=Math.min(devicePixelRatio,2300/innerWidth,1550/innerHeight);
+  canvas.width=Math.round(innerWidth*k);canvas.height=Math.round(innerHeight*k);redraw()
+ }
+ window.onresize=resize;resize()
+}
+async function init(){
+ if(!gl)throw Error('WebGL2');
+ const [h,col,small]=await Promise.all([load('data:image/png;base64,@HEIGHT@'),load(jpg+'@PAINT@'),load(jpg+'@SMALL@')]);
+ map=small;
+ const tmp=document.createElement('canvas');tmp.width=h.width;tmp.height=h.height;
+ const tc=tmp.getContext('2d');tc.drawImage(h,0,0);
+ elev=tc.getImageData(0,0,h.width,h.height).data;
+ texture(0,h,false);texture(1,col,true);
+ land=compile(vs,fs);sky=compile(sv,sf);
+ gl.useProgram(land);
+ gl.uniform1i(gl.getUniformLocation(land,'relief'),0);
+ gl.uniform1i(gl.getUniformLocation(land,'paint'),1);
+ tiles=[mesh(1),mesh(4)];
+ preset(0);setup();draw(true);
+ if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL');
+ $('#wait').hidden=true;$('#cover').hidden=true;$('footer').hidden=false;
+ document.body.dataset.ready='yes';
+}
+init().catch(e=>{console.error(e);canvas.hidden=true;$('#wait span').textContent='请使用支持 WebGL 2 的浏览器打开';$('#north').hidden=true});
+</script>
+</html>

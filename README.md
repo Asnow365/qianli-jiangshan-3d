@@ -4,6 +4,10 @@
 
 北宋 · 王希孟　｜　中国古画三维长卷 · 第四卷
 
+**[另看庐山鄱湖 · 真实地形版](geography/)**　[地形模型](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/Lushan.glb)　·　[北向方位图](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/images/Orientation.jpg)　·　[离线游览](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/Lushan.html)　·　[实景影片](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/Lushan.mp4)
+
+## 画心版 · 青绿入江
+
 从右端的渔村出发，过长桥，沿江入峡。山脚留着赭色，向上渐次铺开石绿与石青。镜头绕到主峰侧面，松林后露出两道白练，一座栈桥横在谷口。
 
 <a href="https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/media/Mountain.webp"><img src="media/Mountain.webp" width="100%" alt="日光下环绕青绿主峰，近处松林、双瀑与远山依次错开"></a>
@@ -53,7 +57,15 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 底部卷尺、Q / E | 跳转八处景点或调整远近岸位置 |
 | 空格、N、R、H | 暂停巡游、切换昼夜、复位、隐藏界面 |
 
-## 从纸上到山中
+## 真实地形版 · 庐山鄱湖
+
+从鄱阳湖望向庐山，再沿水道抵达湖口，看湖水汇入长江。这一版以现代地表高程和永久水体为依据，东西 84 公里，南北 72 公里，山体没有拉高。这里是为青绿山水选取的实景，原卷的确切取景地点仍无定论。
+
+<a href="https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/Lushan.mp4"><img src="geography/images/Passage.webp" width="100%" alt="从鄱阳湖上环看庐山，青绿山间云气浮动"></a>
+
+[展开地形长卷](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/images/Lushan-23400.jpg)　·　[查看方位与地形参数](geography/)　·　[地球覆图 KMZ](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/geography/Lushan.kmz)　·　[Copernicus DEM 和 ESA WorldCover 数据署名](geography/CREDITS.md)
+
+## 画心版如何从纸上到山中
 
 按 [完整原卷和坐标说明](SOURCE.md) 记录 394 条地貌轮廓、2,811 个控制点。建模时先对照峰顶、岸线和桥址，再沿前后坡展开山体，最后投放房亭、松树、舟人。全卷长图以 30° 俯角正投影渲染，方便与原作对读。
 
