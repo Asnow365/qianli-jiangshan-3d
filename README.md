@@ -1,4 +1,16 @@
-# 千里江山图 · 青绿入江
+# 千里江山图 · 青绿山水三维长卷
+
+## 一桥入画 · 青绿微缩版
+
+[**下载完整场景 GLB**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/miniature/Jiangshan.glb)　·　[**观看展示影片 MP4**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/miniature/Jiangshan.mp4)　·　[**下载离线游览**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/miniature/Jiangshan.html)　·　[**展开高清长卷**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/miniature/media/Lakeshore.jpg)
+
+把王希孟画中的人间烟火搬到庐山脚下。山水沿用当代地形，房屋、人物和草木采用微缩动画的比例。整座场景从山脊连到江口，近看能见桥上行人、布棚下的果摊和船头的蓑笠。
+
+<a href="https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/miniature/Jiangshan.mp4"><img src="miniature/media/Harbour.webp" width="100%" alt="庐山青绿，长桥横跨水面，舟船随波轻摇"></a>
+
+[微缩版图集与操作](miniature/)　·　[数据来源](geography/CREDITS.md)　·　[北向方位图](geography/images/Orientation.jpg)
+
+### 画心版与地理版
 
 [**下载全卷模型 GLB**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/model/Qianli.glb)　·　[**观看展示影片 MP4**](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/media/Qianli.mp4)　·　[展开 36,000 像素长图](https://raw.githubusercontent.com/Asnow365/qianli-jiangshan-3d/main/media/Qianli-36K.jpg)　·　[下载完整工程 ZIP](https://github.com/Asnow365/qianli-jiangshan-3d/archive/refs/heads/main.zip)
 
