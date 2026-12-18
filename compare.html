@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>对卷 · 千里江山图</title>
+<style>
+:root{--jade:#113f40;--ink:#224640;--sand:#dcc490;--rust:#ac482d;--page:clamp(16px,4vw,70px)}
+*{box-sizing:border-box}body{margin:0;background:#f5eedc;color:var(--ink);font:16px "Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
+header,.tools,figcaption,nav,.scale{display:flex;align-items:center;justify-content:space-between}
+header,nav,.scale,.tools,figcaption{padding:0 var(--page)}
+header{height:clamp(73px,10vh,119px);background:#fbf7eb;border-bottom:1px solid #b99b6038}
+h1{font-size:clamp(18px,2.2vw,32px);letter-spacing:.13em;font-weight:600;margin:0;display:flex;align-items:center}
+h1 b{display:inline-grid;place-items:center;border:1.5px solid #f2c4a2;color:#fff7e0;letter-spacing:.04em;font-size:15px;background:var(--rust);outline:2px solid var(--rust);height:42px;width:25px;writing-mode:vertical-rl;margin-right:16px;transform:rotate(-2deg)}
+a,button{color:inherit;text-decoration:none;font:inherit}a:hover{color:var(--rust)}
+header a{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+header a:after{content:'↗';font:20px Georgia}
+figure{margin:0}
+figcaption{height:clamp(39px,5.3vh,62px);font-size:15px;letter-spacing:.13em}
+figcaption small{font-size:13px;opacity:.8;letter-spacing:.07em}
+.matte{overflow:hidden;position:relative;width:100%;height:clamp(135px,29vh,38vw);background:#dec28c;box-shadow:0 0 0 1px #38230133;touch-action:pan-y;cursor:grab;user-select:none}
+.matte:active{cursor:grabbing}
+.matte img{display:block;position:absolute;height:100%;max-width:none;pointer-events:none;user-select:none;top:0;left:0}
+.matte:after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 14px #2f251c44;pointer-events:none}
+.pin{position:absolute;top:0;bottom:0;left:50%;pointer-events:none;width:1px;background:#fef4d04f;box-shadow:1px 0 #2e37293b}
+.pin:before,.pin:after{content:'';position:absolute;left:-5px;border:5px solid transparent;border-top:7px solid #fef1c9}
+.pin:after{bottom:0;transform:rotate(180deg)}
+.tools{margin-top:22px;gap:8px}
+button{background:none;border:1px solid #385d493f;border-radius:4px;cursor:pointer;height:33px;padding:0 13px;transition:background .2s}
+button:hover,button.active{color:#fef1cc;background:var(--jade)}
+#play{min-width:91px;background:var(--jade);color:#ffefd0;border:0;letter-spacing:.09em}
+#axis{margin:0 min(2vw,36px);flex:1;min-width:0;accent-color:#9c4328;cursor:ew-resize}
+#mark{font:italic 16px Georgia;min-width:56px;font-variant-numeric:tabular-nums}
+nav{margin:14px 0;gap:3px;flex-wrap:wrap;justify-content:center}
+nav button{border:none;font-size:15px;letter-spacing:.12em;border-radius:22px}
+.scale{padding-block:10px;justify-content:center;color:#786344;font-size:13px;gap:20px}
+@media(max-width:640px){.matte{height:24vh}figcaption small{font-size:10px}header a,figcaption{font-size:13px}#mark{display:none}nav button{padding:0 9px;font-size:14px}.scale{font-size:12px;gap:8px;flex-wrap:wrap}header a{gap:0}#play{min-width:82px}}
+</style>
+</head>
+<body>
+<header><h1><b>对卷</b>千里江山图</h1><a href="index.html" id="enter">进入三维游览</a></header>
+<figure><figcaption><span>王希孟原卷</span><small>北宋 · 故宫博物院藏</small></figcaption><div class="matte"><img alt="王希孟《千里江山图》原画" src="reference/Wang-Ximeng.jpg"><span class="pin"></span></div></figure>
+<figure><figcaption><span>三维重建</span><small>正投影 · 俯角三十度</small></figcaption><div class="matte"><img alt="连续模型的正投影长图" src="media/Qianli-36K.jpg"><span class="pin"></span></div></figure>
+<div class="tools">
+<button id="play" type="button">▷ 展卷</button><input id="axis" aria-label="同步浏览两幅画卷" type="range" min="118" max="2457" step=".1"><output id="mark"></output><button id="start">卷首</button><button id="end">卷尾</button>
+</div>
+<nav aria-label="定位地标"></nav>
+<div class="scale"><span>拖动画面或按 ← → 键同步移动</span><a href="reference/Wang-Ximeng.jpg">查看原卷全图 ↗</a></div>
+<script>
+const parts=[...document.querySelectorAll('.matte')],axis=document.querySelector('#axis'),play=document.querySelector('#play'),mark=document.querySelector('#mark');
+const sites=[[2328,'渔村'],[1933,'飞瀑'],[1803,'长桥'],[1669,'云岭'],[1409,'群岛'],[1004,'主峰'],[556,'沙洲'],[159,'溪桥']];
+const lo=118,hi=2457,clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+let center=1004,unit,span,run=false,then=0;
+for(const [where,label] of sites){
+ const b=document.createElement('button');b.textContent=label;b.dataset.x=where;b.onclick=()=>go(where);document.querySelector('nav').appendChild(b);
+}
+const buttons=[...document.querySelectorAll('nav button')];
+function layout(){
+ const h=parts[0].clientHeight;
+ unit=Math.max(h/100,innerWidth/(hi-lo));
+ span=innerWidth/unit;
+ parts[0].firstElementChild.style.width=(2500*unit)+'px';
+ parts[1].firstElementChild.style.width=((hi-lo)*unit)+'px';
+ axis.min=lo+span/2;axis.max=hi-span/2;draw(center);
+}
+function draw(pos){
+ center=clamp(pos,lo+span/2,hi-span/2);
+ const left=center-span/2;
+ parts.forEach((p,i)=>p.firstElementChild.style.transform='translateX('+(-unit*(left-(i?lo:0)))+'px)');
+ axis.value=center;
+ const pct=(hi-span/2-center)/Math.max(.01,hi-lo-span);
+ mark.textContent=(pct*100).toFixed(1)+'%';
+ const choice=sites.findIndex(([x])=>Math.abs(center-clamp(x,lo+span/2,hi-span/2))<36);
+ buttons.forEach((b,j)=>b.classList.toggle('active',j===choice));
+ document.querySelector('#enter').href='index.html#x='+Math.round(center);
+}
+function playing(r){
+ run=r;play.textContent=r?'Ⅱ 暂停':'▷ 展卷';
+ if(r){if(center<=lo+span/2+.1)draw(hi);then=performance.now();requestAnimationFrame(tick)}
+}
+function go(x){playing(false);draw(+x)}
+function tick(t){
+ if(!run)return;
+ draw(center-12*Math.min(.12,(t-then)/1000));then=t;
+ if(center<=lo+span/2)playing(false);else requestAnimationFrame(tick)
+}
+for(const p of parts){
+ p.onpointerdown=e=>{
+  playing(false);p.setPointerCapture(e.pointerId);
+  const last=center,x=e.clientX;
+  p.onpointermove=q=>{if(p.hasPointerCapture(q.pointerId))draw(last-(q.clientX-x)/unit)};
+ };
+ p.onlostpointercapture=()=>p.onpointermove=null;
+ p.onwheel=e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();go(center+e.deltaX/unit)}};
+}
+play.onclick=()=>playing(!run);axis.oninput=()=>go(axis.value);
+document.querySelector('#start').onclick=()=>go(hi);document.querySelector('#end').onclick=()=>go(lo);
+window.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){go(center+(e.key==='ArrowLeft'?-1:1)*span*.039);e.preventDefault()}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){playing(!run);e.preventDefault()}
+};
+const found=location.hash.match(/^#x=(\d+)/);if(found)center=+found[1];
+window.onresize=layout;layout();
+</script>
+</body>
+</html>

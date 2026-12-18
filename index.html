@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ede5d4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a53e2c'/%3E%3Cpath fill='none' stroke='%23fff2dc' stroke-width='1.7' d='M4 4H28V28H4Z M7 21L11 14L13 17L18 8L25 21 M8 24H24'/%3E%3C/svg%3E">
+<title>千里江山图 · 三维长卷</title>
+<style>
+*{box-sizing:border-box}
+:root{--ivory:#fbf5e7;--ink:#1a403c;--gold:#f2d195;--pad:clamp(16px,3.6vw,58px)}
+body{margin:0;background:#efe7d5;color:var(--ink);font-family:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;overflow:hidden;user-select:none}
+canvas,main,header,footer,aside,section{position:fixed}
+canvas,main{inset:0;width:100%;height:100%;touch-action:none;outline:0}
+canvas{cursor:grab}
+canvas:active{cursor:grabbing}
+header{left:var(--pad);top:max(27px,env(safe-area-inset-top));display:flex;align-items:center;gap:14px;pointer-events:none;text-shadow:0 1px 10px #fcedd4,0 1px 5px #fcedd4}
+h1{font-size:clamp(24px,2vw,36px);letter-spacing:.17em;font-weight:600;line-height:1.26;margin:0}
+small{display:block;font-size:12px;letter-spacing:.31em;margin-top:4px;opacity:.9}
+.seal{display:grid;place-items:center;width:32px;height:49px;background:#a53e2c;color:var(--ivory);box-shadow:inset 0 0 0 2px #a53e2c,inset 0 0 0 3px #efc8a3;writing-mode:vertical-rl;font-size:16px;letter-spacing:.08em;border-radius:3px;transform:rotate(-2deg);text-shadow:none}
+main:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f8eedbe6,transparent 22%,transparent 72%,#0c211f65);pointer-events:none;transition:opacity .6s ease}
+body.night{color:#f5e6c6;background:#112436}
+.night header{text-shadow:0 2px 10px #102233}
+.night main:before{opacity:.06}
+main{pointer-events:none}
+aside,footer,section{pointer-events:auto}
+button,a,label,input{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none;line-height:1.2;border-radius:100px;transition:background .25s,color .25s}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #edac60;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.6}
+aside{right:var(--pad);top:max(29px,env(safe-area-inset-top));display:flex;gap:4px;padding:4px;border-radius:30px;background:#fff9edd9;color:var(--ink);backdrop-filter:blur(18px);box-shadow:0 4px 16px #15222712}
+aside button{width:38px;height:38px}
+aside button:hover,aside button.active{background:#17403f1f}
+#tip{position:absolute;top:calc(100% + 10px);right:0;padding:16px 20px;width:max-content;max-width:90vw;font:13px/2 system-ui,sans-serif;letter-spacing:.04em;background:#fdf7e9f5;border-radius:16px;box-shadow:0 5px 24px #2e403824}
+#tip a{color:#78452e;text-underline-offset:4px}
+footer{display:flex;align-items:center;gap:24px;left:50%;transform:translateX(-50%);width:min(1040px,95vw);bottom:max(21px,env(safe-area-inset-bottom));background:rgba(10,44,51,.93);backdrop-filter:blur(22px);border:1px solid #fff3d533;color:var(--ivory);padding:12px 20px;border-radius:20px;box-shadow:0 10px 32px #11291f33}
+#play{flex-shrink:0;gap:8px;letter-spacing:.14em;font-size:15px;margin-right:2px}
+#play span{background:#ad422d;height:38px;width:38px;border-radius:50%;display:grid;place-items:center;color:#fff2d7;box-shadow:0 0 0 1px #ffe7ba45}
+#play:hover span{background:#cc5037}
+#play svg{fill:currentColor;width:16px;stroke-width:1}
+#ruler{height:48px;flex:1;position:relative;margin-right:4px}
+#ruler:after{content:"";position:absolute;pointer-events:none;inset:-5px -5px 17px;background:center/100% 100% url("media/Scroll.jpg");opacity:.28;mix-blend-mode:screen;mask-image:linear-gradient(transparent,#000 30%,#000 64%,transparent)}
+#ruler:before{content:"";height:1px;position:absolute;left:0;right:0;top:13px;background:linear-gradient(to right,#ffffff48 var(--fill),var(--gold) var(--fill))}
+#ruler input{width:100%;height:26px;appearance:none;margin:0;display:block;background:transparent;cursor:ew-resize;position:absolute;z-index:2}
+#ruler input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:100%;background:var(--gold);border:2px solid #334942;box-shadow:0 0 0 1px var(--gold)}
+#ruler input::-moz-range-thumb{width:10px;height:10px;border-radius:100%;background:var(--gold);border:2px solid #334942;box-shadow:0 0 0 1px var(--gold)}
+#ruler button{position:absolute;top:23px;transform:translateX(-50%);color:#f3eee1cc;font-size:13px;letter-spacing:.05em;white-space:nowrap;height:26px;min-width:34px}
+#ruler button:before{content:"";position:absolute;top:-12px;height:5px;width:1px;background:#f8e6be}
+#ruler button:hover,#ruler .here{color:var(--gold)}
+#zoom{display:flex;border:1px solid #ffffff45;border-radius:30px;padding:1px}
+#zoom button{width:32px;height:32px}
+#zoom button:hover{background:#fff2}
+section{inset:0;display:grid;place-items:center;background:linear-gradient(#faf5e94d,#eee3cd44),url("media/Peaks.jpg") center/cover,#e7dcc3;color:#193f43;text-align:center;padding:20px;z-index:3}
+section div{width:min(88vw,418px);padding:clamp(16px,5vh,42px) 15px;background:#fff8e8e8;box-shadow:0 10px 60px #1d354c22;border:1px solid #fff9ed;border-radius:5px;backdrop-filter:blur(12px);max-height:92vh;overflow:auto}
+section .seal{margin:0 auto 16px}
+section h2:after{content:"北宋　王希孟";display:block;font-size:12px;letter-spacing:.31em;margin-top:9px;color:#6a5f49}
+section a{text-decoration-color:#95624386;text-underline-offset:4px}
+#tip span{color:#775c42;font-size:12px}
+progress::-webkit-progress-bar{background:#233b371a}
+progress::-webkit-progress-value{background:#a53e2c}
+section h2{font-size:clamp(22px,7vw,32px);letter-spacing:.16em;font-weight:500;margin:0 0 18px}
+section p{font-size:15px;line-height:1.8;margin:10px 0;letter-spacing:.08em}
+progress{width:80%;height:4px;accent-color:#96523d}
+#choose{margin:12px auto;padding:12px 26px;background:#244b45;color:white;letter-spacing:.1em}
+[hidden]{display:none!important}
+@media(max-width:700px){
+header{gap:8px;top:max(19px,env(safe-area-inset-top))}h1{font-size:22px;letter-spacing:.09em}small{font-size:10px;letter-spacing:.17em}.seal{width:24px;height:39px;font-size:13px}
+aside{top:max(20px,env(safe-area-inset-top));gap:0;padding:3px}aside button{width:33px;height:33px}aside svg{width:17px}
+footer{padding:9px 11px;gap:8px;border-radius:17px}#play{font-size:0;gap:0}#play span{width:34px;height:34px}
+#ruler button{font-size:11px;letter-spacing:.01em;min-width:28px}
+#zoom{display:none}
+}
+@media(min-width:701px) and (max-width:900px){footer{gap:15px}#ruler button{font-size:12px}}
+@media(max-width:640px){
+#ruler button[data-x="1669"],#ruler button[data-x="1933"]{display:none}
+#ruler button{min-width:22px;letter-spacing:0}
+}
+@media(max-width:350px){
+h1{font-size:19px}small{letter-spacing:.08em}
+#tip{font-size:11px}
+}
+@media(max-height:470px){footer{bottom:6px;padding:3px 15px}header,aside{top:9px}#tip{line-height:1.6;max-height:calc(100vh - 64px);overflow:auto}aside{z-index:2}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="千里江山图三维游览" tabindex="0"></canvas>
+<main id="ui" hidden>
+<header><span class="seal">青绿</span><div><h1>千里江山图</h1><small>北宋　王希孟　·　卷四</small></div></header>
+<aside>
+<button id="light" aria-pressed="false" title="切换昼夜 · N" aria-label="切换昼夜"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/></svg></button>
+<button id="home" title="复位 · R" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg></button>
+<button id="help" title="操作说明" aria-label="操作说明" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2M12 16.9v.2"/></svg></button>
+<div id="tip" hidden>左右拖动，沿江移步。上下拖动，调整俯仰<br>右键拖动或双指横移，环绕取景<br>双指纵移或 Q / E，前后平移<br>双击定位，滚轮或双指捏合缩放<br><span>空格巡游　N 昼夜　R 复位　H 隐藏界面</span><br><a href="#tour" id="fromRight">从卷首巡游三分钟</a>　<a href="model/Qianli.glb" download>下载全卷模型</a><br><a href="media/Qianli-36K.jpg" target="_blank" rel="noopener">全卷长图</a>　<a href="media/Qianli.mp4" target="_blank" rel="noopener">展示影片</a><br><a href="compare.html" id="compare">与原画同步对卷 ↗</a></div>
+</aside>
+<footer>
+<button id="play" aria-pressed="false" title="自动巡游 · 空格" aria-label="自动巡游"><span><svg viewBox="0 0 20 20"><path id="playpath" d="M5 3 17 10 5 17Z"/></svg></span><b id="playtext">巡游</b></button>
+<div id="ruler" style="--fill:37.5%"><input id="axis" type="range" min="129" max="2446" value="998" step=".1" aria-label="沿长卷移动"></div>
+<div id="zoom">
+<button id="out" aria-label="拉远"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+<button id="in" aria-label="拉近"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+</div>
+</footer>
+</main>
+<section id="cover"><div>
+<span class="seal" aria-hidden="true">青绿</span>
+<h2>千里江山图</h2>
+<p role="status" id="info">正在展开长卷…</p>
+<progress id="meter" aria-label="模型载入进度" max="1"></progress>
+<input type="file" id="file" accept=".glb" hidden>
+<button id="choose" hidden>选择本地模型</button>
+<p style="font-size:13px"><a style="color:inherit" href="media/Qianli.mp4">观看展示影片</a>　·　<a style="color:inherit" href="media/Qianli-36K.jpg">展开整幅长图</a></p>
+</div></section>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),canvas=el('world');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const skyCommon=`
+precision highp float;
+precision highp int;
+uniform float night;
+uniform vec3 eye,right,up,front;
+uniform vec2 scale;
+vec3 paper(){return mix(vec3(.951,.895,.745),vec3(.094,.159,.24),night);}
+float hash(vec2 p){
+ vec3 a=fract(p.xyx*vec3(.1031,.11369,.13787));
+ a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);
+}
+float noise(vec2 p){
+ vec2 a=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);
+}
+vec3 air(vec3 ray){
+ float h=ray.y,az=atan(ray.z,ray.x);
+ vec3 c=mix(paper(),mix(vec3(.366,.663,.733),vec3(.018,.05,.112),night),smoothstep(-.05,.52,h));
+ if(h<-.18)return c;
+ float d=distance(ray,normalize(vec3(.32,.105,-1)));
+ c+=exp(-7.*d)*mix(vec3(.25,.174,.072),vec3(.12,.177,.23),night);
+ c=mix(c,vec3(1.,.982,.866),1.-smoothstep(.030,.032,d));
+ if(h<.13){
+  for(int i=0;i<3;i++){
+   float j=float(i);
+   vec2 p=vec2(az*7.+j*21.,j*33.);
+   float r=.074-.032*j+(noise(p)-.5)*.072+(noise(p*3.4)-.5)*.028;
+   vec3 ink=mix(vec3(.275,.475,.464),vec3(.019,.077,.132),night);
+   c=mix(c,ink,(.26+.145*j)*(1.-smoothstep(r-.003,r,h))*smoothstep(-.14,.042,h));
+  }
+ }
+ return c;
+}`;
+const skyVertex=`#version 300 es
+out vec2 xy;
+void main(){
+ xy=vec2((gl_VertexID==1)?3.:-1.,(gl_VertexID==2)?3.:-1.);
+ gl_Position=vec4(xy,1.,1.);
+}`;
+const skyFragment=`#version 300 es
+${skyCommon}
+in vec2 xy;
+out vec4 frag;
+void main(){
+ vec3 ray=normalize(front+right*xy.x/scale.x+up*xy.y/scale.y);
+ frag=vec4(air(ray),1.);
+}`;
+const vertex=`#version 300 es
+precision highp float;
+layout(location=0)in vec3 pos;
+layout(location=1)in vec4 rgb;
+uniform vec3 eye,right,up,front,offset;
+uniform vec4 rotation;
+uniform vec2 scale;
+uniform highp int pass;
+uniform float focus;
+out vec3 p,ink,shadowCoord;
+void main(){
+ p=pos+2.*cross(rotation.xyz,cross(rotation.xyz,pos)+rotation.w*pos)+offset;
+ ink=rgb.rgb;
+ vec3 sun=vec3((p.x-focus+.63*p.y)/206.,(p.z-.47*p.y)/144.,-p.y/92.);
+ shadowCoord=sun*.5+.5;
+ if(pass==2){gl_Position=vec4(sun,1.);return;}
+ vec3 q=p;
+ if(pass==1)q.y=-q.y;
+ q-=eye;
+ float z=dot(q,front);
+ gl_Position=vec4(vec2(dot(q,right),dot(q,up))*scale,z*1.0008-.58,z);
+}`;
+const fragment=`#version 300 es
+${skyCommon}
+precision highp sampler2DShadow;
+in vec3 p,ink,shadowCoord;
+uniform highp int pass;
+uniform bool water;
+uniform float clock,dist;
+uniform vec2 size;
+uniform sampler2D reflection;
+uniform sampler2DShadow shade;
+out vec4 frag;
+void main(){
+ if(pass==1&&p.y< -.006)discard;
+ vec3 ray=normalize(p-eye);
+ float depth=dot(p-eye,front);
+ float light=texture(shade,shadowCoord-vec3(0,0,.00053));
+ light=mix(light,1.,smoothstep(.43,.49,max(abs(shadowCoord.x-.5),abs(shadowCoord.y-.5))));
+ vec3 c;
+ if(water){
+  float a=noise(p.xz*vec2(1.44,6.72)-clock*.64)-.5;
+  float b=noise(p.xz*vec2(2.54,13.5)+vec2(-.45,.8)*clock)-.5;
+  float w=noise(p.xz*vec2(.37,2.4)+clock*.28)-.5;
+  vec2 uv=gl_FragCoord.xy/size+vec2(a*.011,(a*.033+b*.017+w*.029));
+  vec3 mirror=texture(reflection,uv).rgb;
+  vec3 base=mix(vec3(.233,.485,.463),vec3(.06,.14,.215),night)*(.66+.34*light);
+  c=mix(base,mirror,.27+.34*pow(max(0.,1.+ray.y),2.));
+  c+=vec3(.96,1.,.94)*(.092*(w+a)+.052*b);
+  vec3 dir=normalize(vec3(.32,.18,-1.));
+  vec3 bounce=reflect(ray,normalize(vec3(.086*b,1.,.41*a+.25*b)));
+  float sparkle=pow(max(0.,dot(bounce,dir)),280.);
+  c+=mix(vec3(1.,.92,.74),vec3(.62,.83,1.),night)*(.33*smoothstep(.619,.785,a+b+w*.3)+1.34*sparkle)*(.28+.72*light);
+ }else{
+  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  if(pass==1)n=-n;
+  vec3 alb=pow(max(vec3(.0001),ink),vec3(.455));
+  float key=max(0.,dot(n,normalize(vec3(-.63,1.,.47))))*light;
+  vec3 fill=vec3(.659,.713,.742)*(.938+.142*n.y);
+  vec3 sun=vec3(.489,.382,.264)*key;
+  vec3 day=alb*(fill+sun)+vec3(.038,.026,.014);
+  vec3 blue=alb*vec3(.276,.418,.564)*(.88+.57*key+.25*n.y)+vec3(.012,.019,.047);
+  if(night>.001){
+   // Recover the exact sRGB material tags used in the offline renderer.
+   vec3 srgb=mix(ink*12.92,1.055*pow(ink,vec3(1./2.4))-.055,greaterThan(ink,vec3(.0031308)));
+   highp ivec3 bytes=ivec3(round(srgb*255.));
+   highp int hue=(bytes.r<<16)+(bytes.g<<8)+bytes.b;
+   bool lantern=hue==0xe37f33;
+   bool lattice=hue==0x926d45;
+   if(lantern)blue+=vec3(1.35,.65,.176)*(.91+.086*sin(3.4*clock+p.x*.47+p.z*.35));
+   if(lattice)blue+=vec3(1.17,.638,.213)*(.79+.14*noise(p.xz*.27)+.093*sin(clock*1.58+p.x*.49+p.z*.23))*(.865+.135*cos(2.57*p.y));
+  }
+  c=mix(day,blue,night);
+  // Vary mineral pigment along the high relief, sparing the water and low islets.
+  float wash=smoothstep(2.,11.,p.y)*(1.-smoothstep(.72,.99,n.y));
+  if(wash>.001){
+   vec2 grain=vec2(p.x*.84+p.z*.33,p.z*.24+p.y*.09);
+   float line=noise(grain+noise(grain*.46)*2.7)-.5;
+   float seam=noise(grain*2.41+line*1.95)-.5;
+   c*=1.+wash*(.22*line+.10*seam);
+  }
+  c+=(hash(floor(gl_FragCoord.xy))-.5)*.014;
+ }
+ float haze=.03+.136*smoothstep(dist*.61,dist+46.,depth)+.835*smoothstep(dist+43.,dist+211.,depth);
+ float edge=min(min(p.x-118.,2457.-p.x),min(p.z+126.,120.-p.z));
+ float veil=noise(p.xz*vec2(.038,.069)+vec2(clock*.018,.03))*.66+noise(p.xz*.116)*.34;
+ haze+=.29*smoothstep(.32,.82,veil)*(1.-smoothstep(0.,11.,p.y))*smoothstep(dist*.83,dist+102.,depth);
+ haze=max(haze,1.-smoothstep(1.,29.+9.*veil,edge));
+ c=mix(c,air(ray),clamp(haze,0.,1.));
+ frag=vec4(c,1.);
+}`;
+function pipeline(vs,fs){
+ const p=gl.createProgram();
+ for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+  const sh=gl.createShader(type);
+  gl.shaderSource(sh,source);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(p,sh);gl.deleteShader(sh);
+ }
+ gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const u={};
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+  const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k);
+ }
+ return {p,u};
+}
+function target(depth){
+ const fb=gl.createFramebuffer(),tex=gl.createTexture();
+ const rb=depth?null:gl.createRenderbuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.bindTexture(gl.TEXTURE_2D,tex);
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+ if(depth){
+  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+ }else{
+  gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+ }
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,depth?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ return {fb,tex,resize(w,h){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  if(depth)gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+  else{
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   gl.bindRenderbuffer(gl.RENDERBUFFER,rb);
+   gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+  }
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer');
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);
+ }};
+}
+// Upload the native glTF vertex data once. Reorder indices by spatial bin, so
+// one continuous mesh can be culled in small batches without splitting assets.
+// Read the mountain survey grid from the GLB. It supports terrain picking and
+// clearance near the summits, including when orbiting from behind a ridge.
+const nx=4679,nz=329,heights=new Float32Array(nx*nz);
+function ground(x,z){
+ const u=(x-118)*2,v=(z+126)/.75;
+ if(u<0||v<0||u>=nx-1||v>=nz-1)return 0;
+ const i=Math.floor(u),j=Math.floor(v),k=i*nz+j;
+ return mix(mix(heights[k],heights[k+1],v-j),mix(heights[k+nz],heights[k+nz+1],v-j),u-i);
+}
+function parse(buffer){
+ const dv=new DataView(buffer),u32=i=>dv.getUint32(i,true);
+ if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==buffer.byteLength)throw Error('GLB');
+ const data=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,u32(12))));
+ const bin=28+u32(12);
+ function access(i){
+  const a=data.accessors[i],b=data.bufferViews[a.bufferView];
+  return {...a,base:bin+(b.byteOffset||0)+(a.byteOffset||0),stride:b.byteStride||0};
+ }
+ function floats(i){
+  const a=access(i);
+  return new Float32Array(buffer,a.base,a.count*({VEC3:3,VEC4:4,SCALAR:1}[a.type]));
+ }
+ const tracks=new Map();
+ for(const anim of data.animations||[])for(const ch of anim.channels){
+  const t=ch.target,s=anim.samplers[ch.sampler];
+  if(!tracks.has(t.node))tracks.set(t.node,{});
+  tracks.get(t.node)[t.path]={time:floats(s.input),value:floats(s.output)};
+ }
+ const batches=[];
+ data.nodes.forEach((node,id)=>{
+  if(node.mesh===undefined)return;
+  const track=tracks.get(id)||{};
+  const offset=new Float32Array(node.translation||[0,0,0]),rotation=new Float32Array(node.rotation||[0,0,0,1]);
+  for(const prim of data.meshes[node.mesh].primitives){
+   const a=access(prim.attributes.POSITION),b=access(prim.attributes.COLOR_0),f=access(prim.indices);
+   if(!a.stride||a.bufferView!==b.bufferView||a.componentType!==gl.FLOAT)throw Error('Vertex layout');
+   const verts=new Float32Array(buffer,a.base,a.stride*a.count/4);
+   const Indices=f.componentType===gl.UNSIGNED_SHORT?Uint16Array:Uint32Array;
+   let indices=new Indices(buffer,f.base,f.count);
+   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buffer,a.base,a.stride*a.count),gl.STATIC_DRAW);
+   gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+   gl.vertexAttribPointer(0,3,gl.FLOAT,false,a.stride,0);
+   gl.vertexAttribPointer(1,b.type==='VEC3'?3:4,b.componentType,!!b.normalized,b.stride,b.base-a.base);
+   const groups=[];
+   if(f.count>15000&&!track.translation){
+    const bins=new Map(),keys=new Int32Array(indices.length/3),stride=a.stride/4;
+    if(prim.material===0)for(let i=0;i<verts.length;i+=stride){
+     const u=2*(verts[i]-118),v=(verts[i+2]+126)/.75;
+     if(u>=0&&u<nx&&v>=0&&v<nz&&Number.isInteger(u)&&Number.isInteger(v))
+      heights[u*nz+v]=Math.max(0,verts[i+1]);
+    }
+    for(let k=0;k<indices.length;k+=3){
+     const i=indices[k]*stride,j=indices[k+1]*stride,l=indices[k+2]*stride;
+     const lo=Math.min(verts[i],verts[j],verts[l]),hi=Math.max(verts[i],verts[j],verts[l]);
+     const far=Math.min(verts[i+2],verts[j+2],verts[l+2]),near=Math.max(verts[i+2],verts[j+2],verts[l+2]);
+     const bottom=Math.min(verts[i+1],verts[j+1],verts[l+1]),top=Math.max(verts[i+1],verts[j+1],verts[l+1]);
+     const key=Math.floor((lo+hi)/40)*64+Math.floor((near+far)/48);
+     keys[k/3]=key;
+     if(!bins.has(key))bins.set(key,{lo,hi,near,far,bottom,top,count:0});
+     const g=bins.get(key);g.count+=3;g.lo=Math.min(lo,g.lo);g.hi=Math.max(hi,g.hi);
+     g.near=Math.max(near,g.near);g.far=Math.min(far,g.far);
+     g.bottom=Math.min(bottom,g.bottom);g.top=Math.max(top,g.top);
+    }
+    let m=0;
+    for(const key of [...bins.keys()].sort((a,b)=>a-b)){
+     const g=bins.get(key);g.at=m;g.byte=m*indices.BYTES_PER_ELEMENT;m+=g.count;
+     g.center=[(g.lo+g.hi)/2,(g.bottom+g.top)/2,(g.near+g.far)/2];
+     g.extent=[(g.hi-g.lo)/2,(g.top-g.bottom)/2,(g.near-g.far)/2];
+     groups.push(g);
+    }
+    const sorted=new Indices(f.count);
+    for(let k=0;k<keys.length;k++){
+     const g=bins.get(keys[k]);
+     sorted[g.at++]=indices[k*3];sorted[g.at++]=indices[k*3+1];sorted[g.at++]=indices[k*3+2];
+    }
+    indices=sorted;
+   }else{
+    const group={lo:a.min[0]-1,hi:a.max[0]+1,count:f.count,byte:0};
+    if(!track.translation&&prim.material===1){
+     group.center=a.min.map((v,i)=>(v+a.max[i])/2);
+     group.extent=a.min.map((v,i)=>(a.max[i]-v)/2);
+    }
+    groups.push(group);
+   }
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+   batches.push({vao,groups,track,offset,rotation,type:f.componentType,water:prim.material===1});
+  }
+ });
+ gl.bindVertexArray(null);
+ if(!batches.length)throw Error('Empty scene');
+ return batches;
+}
+function sample(track,out,t){
+ if(!track)return;
+ const {time,value}=track,n=time.length,len=out.length;
+ if(n<2)return;
+ const u=t%time[n-1];
+ let a=0,b=n-1;
+ while(a+1<b){const c=(a+b)>>1;if(time[c]<=u)a=c;else b=c;}
+ const f=(u-time[a])/(time[b]-time[a]);
+ for(let i=0;i<len;i++)out[i]=mix(value[a*len+i],value[b*len+i],f);
+ if(len===4){const r=Math.hypot(...out);for(let i=0;i<len;i++)out[i]/=r;}
+}
+
+// x, name, depth, target height, camera distance, yaw, pitch
+const points=[
+ [159,'溪桥',52,12,131,.44,.411],
+ [556,'沙洲',28,7,121,-.32,.416],
+ [998,'主峰',34,17,161,-.18,.366],
+ [1409,'群岛',23,11,159,.26,.44],
+ [1669,'云岭',27,17,158,-.26,.38],
+ [1803,'长桥',64,6,94,.28,.364],
+ [1933,'飞瀑',46,13,134,-.32,.394],
+ [2328,'渔村',58,8,95,.21,.443]
+];
+function cameraAt([x,,z,y,d,yaw,pitch]){return {x,z,y,d,yaw,pitch};}
+const initial={...cameraAt(points[2]),night:0},goal={...initial},view={...initial};
+// Repeat the glTF flight continuously in one coordinate system.
+const startX=2396,endX=176,duration=180;
+function tourX(u){return mix(startX,endX,u-.012*Math.sin(4*Math.PI*u));}
+function route(u){
+ const a=Math.PI*u;
+ return [tourX(u),34+15*Math.sin(9*a),14+3*Math.sin(18*a),
+         153+20*Math.cos(16*a),.24*Math.sin(14*a)-.068,.387+.1*Math.cos(17*a)];
+}
+let projectToGround;
+function renderer(buffer){
+ const terrain=pipeline(vertex,fragment),sky=pipeline(skyVertex,skyFragment);
+ const sun=pipeline(vertex,'#version 300 es\nprecision highp float;void main(){}');
+ const meshes=parse(buffer),shadow=target(true),lake=target(false);
+ const res=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),3072);
+ shadow.resize(res,res);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ let focus=-500,w=0,h=0;
+ function draw(time,quality){
+  const ratio=Math.min(window.devicePixelRatio||1,1.7,Math.sqrt(2450000/(innerWidth*innerHeight)))*quality;
+  const width=Math.max(2,Math.round(innerWidth*ratio/2)*2),height=Math.max(2,Math.round(innerHeight*ratio/2)*2);
+  if(width!==w||height!==h){
+   w=canvas.width=width;h=canvas.height=height;
+   gl.activeTexture(gl.TEXTURE0);lake.resize(w/2,h/2);
+  }
+  const {x,y,z,yaw,pitch,night}=view;
+  const d=view.d*Math.max(1,Math.min(1.46,Math.sqrt(1.25*h/w)));
+  const A=Math.sin(yaw),B=Math.cos(yaw),C=Math.cos(pitch),D=Math.sin(pitch);
+  const ex=x+A*C*d,ez=z+B*C*d;
+  let lift=0;
+  // A clearance envelope prevents near-ground manual flights entering a cliff.
+  for(let j=-8;j<=8;j+=2)for(let i=-8;i<=8;i+=2){
+   const height=ground(ex+i,ez+j);
+   if(height>0)lift=Math.max(lift,height+5-Math.hypot(i,j)*.68-(y+D*d));
+  }
+  lift=Math.max(lift,(ground(x,z)+1.6-y)*clamp((115-d)/79,0,1));
+  const front=[-A*C,-D,-B*C],right=[B,0,-A],up=[-A*D,C,-B*D];
+  const eye=[x-front[0]*d,y+lift-front[1]*d,z-front[2]*d];
+  const sy=2.66*Math.min(1,Math.max(.71,w/h)),sx=sy*h/w;
+  projectToGround=(px,py)=>{
+   const u=(2*px/innerWidth-1)/sx,v=(1-2*py/innerHeight)/sy;
+   const ray=front.map((f,i)=>f+u*right[i]+v*up[i]);
+   if(ray[1]>=-.01)return null;
+   const last=Math.min(710,-eye[1]/ray[1]);
+   for(let t=.25;t<=last;t+=.45){
+    const xx=eye[0]+t*ray[0],zz=eye[2]+t*ray[2],h=ground(xx,zz);
+    if(h>=eye[1]+t*ray[1])return [xx,zz,h];
+   }
+   return [eye[0]+last*ray[0],eye[2]+last*ray[2],0];
+  };
+  function camera(prog){
+   gl.useProgram(prog.p);
+   const u=prog.u;
+   gl.uniform3fv(u.right,right);gl.uniform3fv(u.up,up);gl.uniform3fv(u.front,front);
+   gl.uniform2f(u.scale,sx,sy);gl.uniform1f(u.night,night);
+  }
+  const far=d+215;
+  const edge=(sign)=>eye[0]+far*(front[0]+sign*(Math.abs(B)/sx+Math.abs(up[0])/sy));
+  const left=Math.min(eye[0],edge(-1))-3,rightEdge=Math.max(eye[0],edge(1))+3;
+  const planes=[front];
+  for(const sign of [-1,1]){
+   planes.push(front.map((v,i)=>v+sign*sx*right[i]));
+   planes.push(front.map((v,i)=>v+sign*sy*up[i]));
+  }
+  // Conservative frustum check. Mirroring the bounds also clips the water pass.
+  function visible(g,mirror){
+   const [cx,cy,cz]=g.center,[ex,ey,ez]=g.extent;
+   const dx=cx-eye[0],dy=(mirror?-cy:cy)-eye[1],dz=cz-eye[2];
+   for(const [a,b,c] of planes){
+    if(a*dx+b*dy+c*dz+Math.abs(a)*ex+Math.abs(b)*ey+Math.abs(c)*ez<-.3)return false;
+   }
+   return true;
+  }
+  function geometry(pass){
+   const u=pass===2?sun.u:terrain.u;
+   gl.uniform1i(u.pass,pass);gl.uniform1f(u.focus,focus);
+   const l=pass===2?focus-255:left,r=pass===2?focus+255:rightEdge;
+   for(const m of meshes){
+    if((m.water&&pass!==0)||(pass===2&&m.track.translation))continue;
+    if(m.track.translation){
+     if(m.offset[0]<left-10||m.offset[0]>rightEdge+10)continue;
+     sample(m.track.translation,m.offset,time);
+     sample(m.track.rotation,m.rotation,time);
+    }
+    let active=false;
+    for(const g of m.groups){
+     if(g.hi+m.offset[0]<l||g.lo+m.offset[0]>r)continue;
+     if(pass!==2&&g.center&&!visible(g,pass===1))continue;
+     if(!active){
+      gl.bindVertexArray(m.vao);gl.uniform3fv(u.offset,m.offset);gl.uniform4fv(u.rotation,m.rotation);
+      if(pass!==2)gl.uniform1i(u.water,m.water);active=true;
+     }
+     gl.drawElements(gl.TRIANGLES,g.count,m.type,g.byte);
+    }
+   }
+   gl.bindVertexArray(null);
+  }
+  if(Math.abs(focus-x)>27){
+   focus=x;
+   gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,res,res);
+   gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(sun.p);geometry(2);
+  }
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
+  gl.activeTexture(gl.TEXTURE0);
+  const reflect=meshes.some(m=>m.water&&m.groups.some(g=>
+    g.hi>=left&&g.lo<=rightEdge&&(!g.center||visible(g,false))));
+  for(const pass of reflect?[1,0]:[0]){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,pass?lake.fb:null);
+   gl.viewport(0,0,pass?w/2:w,pass?h/2:h);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.bindTexture(gl.TEXTURE_2D,pass?null:lake.tex);
+   camera(terrain);const u=terrain.u;
+   gl.uniform1f(u.clock,time);gl.uniform1f(u.dist,d);gl.uniform2f(u.size,w,h);
+   gl.uniform3fv(u.eye,eye);gl.uniform1i(u.shade,1);gl.uniform1i(u.reflection,0);
+   geometry(pass);
+   camera(sky);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+ }
+ return draw;
+}
+const axis=el('axis'),ruler=el('ruler'),controls=el('ui');
+let playing=false,ready=false,tourT=0;
+const keys=new Set(),touches=new Map();
+function play(on){
+ playing=on;
+ el('play').setAttribute('aria-pressed',String(on));
+ el('play').setAttribute('aria-label',on?'暂停巡游':'自动巡游');
+ el('play').title=(on?'暂停巡游':'自动巡游')+' · 空格';
+ el('playpath').setAttribute('d',on?'M4 3h4v14H4ZM12 3h4v14h-4Z':'M5 3 17 10 5 17Z');
+ el('playtext').textContent=on?'暂停':'巡游';
+ if(on){
+  if(goal.x<=endX+.1){fromRight();return;}
+  let a=0,b=1;
+  for(let j=0;j<18;j++){
+   const m=(a+b)/2;
+   if(tourX(m)>goal.x)a=m;else b=m;
+  }
+  tourT=duration*a;
+ }
+}
+function bounds(){
+ goal.x=clamp(goal.x,129,2446);goal.d=clamp(goal.d,17,340);
+ goal.z=clamp(goal.z,-94,102);
+ if(Math.abs(goal.yaw)>Math.PI){
+  const delta=Math.round(goal.yaw/(2*Math.PI))*2*Math.PI;
+  goal.yaw-=delta;view.yaw-=delta;
+ }
+ goal.pitch=clamp(goal.pitch,.178,1.46);
+}
+function reset(){
+ play(false);Object.assign(goal,initial,{night:goal.night});
+}
+function move(x){
+ play(false);goal.x=x;bounds();
+}
+function zoom(f){
+ play(false);goal.d*=f;bounds();
+ goal.y=Math.max(2,Math.min(18,goal.d*.11));
+}
+function day(){
+ goal.night=1-goal.night;
+ el('light').setAttribute('aria-pressed',String(!!goal.night));
+ document.body.classList.toggle('night',!!goal.night);
+ el('light').title=goal.night?'切到白天 · N':'切到夜晚 · N';
+ el('light').firstElementChild.innerHTML=goal.night?'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>':'<path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/>';
+}
+function guide(show){
+ el('tip').hidden=!show;el('help').setAttribute('aria-expanded',String(show));el('help').classList.toggle('active',show);
+}
+function cruise(dt){
+ tourT+=dt;
+ const u=clamp(tourT/duration,0,1);
+ const [x,z,y,d,yaw,pitch]=route(u);
+ Object.assign(goal,{x,z,y,d,yaw,pitch});
+ if(u>=1)play(false);
+}
+function fromRight(){
+ guide(false);
+ goal.x=startX;play(true);cruise(0);
+ Object.assign(view,goal);
+}
+el('fromRight').onclick=e=>{e.preventDefault();fromRight();};
+const percent=x=>(x-129)/(2446-129)*100;
+const marks=points.map(point=>{
+ const [x,label]=point;
+ const b=document.createElement('button');b.dataset.x=x;b.textContent=label;b.title='移至'+label;
+ b.style.left=clamp(percent(x),3,97)+'%';
+ b.onclick=()=>{guide(false);play(false);Object.assign(goal,cameraAt(point));};
+ ruler.appendChild(b);return b;
+});
+axis.oninput=()=>move(+axis.value);
+el('play').onclick=()=>play(!playing);
+el('help').onclick=()=>guide(el('tip').hidden);
+el('compare').onclick=e=>{e.currentTarget.href='compare.html#x='+Math.round(view.x)};
+el('home').onclick=reset;
+el('light').onclick=day;
+el('out').onclick=()=>zoom(1.24);
+el('in').onclick=()=>zoom(.81);
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.ondblclick=e=>{
+ if(!ready||!projectToGround)return;
+ const hit=projectToGround(e.clientX,e.clientY);if(!hit)return;
+ play(false);goal.x=hit[0];goal.z=hit[1];goal.y=hit[2]+2.4;goal.d*=.66;bounds();
+};
+canvas.onwheel=e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY))move(goal.x+e.deltaX*.22);else zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?.04:.0011),-.38,.38)));};
+canvas.onpointerdown=e=>{
+ guide(false);play(false);
+ canvas.setPointerCapture(e.pointerId);
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>touches.delete(e.pointerId);
+canvas.onpointermove=e=>{
+ const p=touches.get(e.pointerId);
+ if(!p)return;
+ const x=e.clientX,y=e.clientY,dx=x-p.x,dy=y-p.y;
+ if(touches.size===2){
+  const other=[...touches.values()].find(v=>v!==p);
+  const a=Math.hypot(other.x-p.x,other.y-p.y),b=Math.hypot(other.x-x,other.y-y);
+  if(a>5&&b>5)goal.d*=a/b;
+  goal.yaw-=dx*.003;
+  goal.z-=dy*goal.d*.66/Math.min(innerWidth,innerHeight);
+ }else{
+  if(e.buttons&2||e.shiftKey)goal.yaw-=dx*.005;
+  else goal.x-=dx*goal.d*1.28/Math.min(innerWidth,innerHeight);
+  if(e.shiftKey)goal.z-=dy*goal.d*1.35/Math.min(innerWidth,innerHeight);
+  else goal.pitch+=dy*.003;
+ }
+ p.x=x;p.y=y;bounds();
+};
+window.addEventListener('keydown',e=>{
+ if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='Escape'){guide(false);controls.hidden=false;}
+ if(e.code==='KeyH'&&!e.repeat)controls.hidden=!controls.hidden;
+ if(e.code==='KeyR'&&!e.repeat)reset();
+ if(e.code==='KeyN'&&!e.repeat)day();
+ if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();if(!e.repeat)play(!playing);}
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyQ','KeyE'].includes(e.code)){
+  e.preventDefault();play(false);keys.add(e.code);
+ }
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{keys.clear();touches.clear()});
+function step(dt){
+ if(playing)cruise(dt);
+ const key=(a,b)=>Number(keys.has(a)||keys.has(b));
+ goal.x+=(key('ArrowRight','KeyD')-key('ArrowLeft','KeyA'))*dt*goal.d*.94;
+ const dz=(Number(keys.has('KeyE'))-Number(keys.has('KeyQ')))*dt*goal.d*.78;
+ goal.z+=dz;
+ if(dz!==0||touches.size||keys.size)goal.y=Math.max(2.2,Math.min(18,goal.d*.11));
+ goal.d*=Math.exp((key('ArrowDown','KeyS')-key('ArrowUp','KeyW'))*dt);
+ bounds();
+ for(const k of Object.keys(view))view[k]=mix(view[k],goal[k],1-Math.exp(-dt*(k==='night'?3.1:9.5)));
+ if(!axis.matches(':active'))axis.value=view.x;
+ ruler.style.setProperty('--fill',percent(view.x)+'%');
+ const nearest=points.map(([x,,z])=>Math.hypot(x-view.x,z-view.z));
+ const i=nearest.indexOf(Math.min(...nearest));
+ marks.forEach((b,j)=>b.classList.toggle('here',i===j&&nearest[j]<92));
+ axis.setAttribute('aria-valuetext',nearest[i]<92?points[i][1]:Math.round(percent(view.x))+'%');
+}
+function message(msg,choose=true){
+ el('cover').hidden=false;
+ el('info').textContent=msg;el('meter').hidden=true;el('choose').hidden=!choose;
+}
+function show(buffer){
+ try{
+  const draw=renderer(buffer);
+  let last=performance.now(),start=last,q=1,slow=0;
+  if(location.hash==='#tour')fromRight();
+  const requested=location.hash.match(/^#x=(\d+)$/);
+  if(requested){
+   const x=+requested[1];
+   const best=points.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a);
+   if(Math.abs(best[0]-x)<44)Object.assign(goal,cameraAt(best));
+   move(x);Object.assign(view,goal);
+  }
+  draw(0,q);
+  ready=true;el('cover').hidden=true;controls.hidden=false;
+  function frame(now){
+   const delta=now-last;
+   if(delta<15){requestAnimationFrame(frame);return;}
+   if(delta>60&&!document.hidden)slow++;else slow=Math.max(0,slow-1);
+   if(slow>=6&&q>.56){q*=.81;slow=0;}
+   last=now;
+   step(Math.min(.19,delta*.001));
+   draw((now-start)*.001,q);
+   requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }catch(e){
+  console.error(e);message('无法显示此模型，请选择工程内的 Qianli.glb。');
+ }
+}
+async function load(){
+ if(!gl){message('请在支持 WebGL 2 的浏览器中打开，并启用硬件加速。',false);return;}
+ if(location.protocol==='file:'){
+  message('从 model 文件夹选择 Qianli.glb 即可离线游览。');return;
+ }
+ try{
+  const res=await fetch('model/Qianli.glb');
+  if(!res.ok)throw Error(String(res.status));
+  let buffer;
+  const len=Number(res.headers.get('content-length'));
+  if(res.body&&len&&!res.headers.has('content-encoding')){
+   const bytes=new Uint8Array(len);let at=0;
+   const reader=res.body.getReader();
+   while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    bytes.set(value,at);at+=value.length;
+    el('meter').value=at/len;
+   }
+   buffer=bytes.buffer;
+  }else buffer=await res.arrayBuffer();
+  el('info').textContent='正在铺开层峦、洲渚与水村…';
+  requestAnimationFrame(()=>show(buffer));
+ }catch(e){console.error(e);message('未能读取 model/Qianli.glb，请选择本地模型。');}
+}
+el('choose').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ e.target.value='';message('正在铺开层峦、洲渚与水村…',false);
+ try{show(await f.arrayBuffer());}catch(e){message('无法读取所选文件，请重新选择。');}
+};
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();message('浏览器图形资源不足，请刷新后重试。',false);});
+load();
+</script>
+</body>
+</html>
